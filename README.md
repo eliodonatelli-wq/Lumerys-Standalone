@@ -1,7 +1,7 @@
 # LUMERYS Standalone Lab
 
 Experimental standalone deep-sky post-processing application based on the
-existing LUMERYS RC12 shared Python engine. This private development project
+existing LUMERYS RC12 shared Python engine. This development project
 is separate from the Astro Suite Pro and Siril plugins.
 
 ## Prototype scope
@@ -25,6 +25,6 @@ python standalone_lab.py /path/to/image.fits
 ```
 
 The Mac prototype was tested on Apple Silicon. Windows packaging and tests
-are outstanding. The application is not a public release. The shared RC12
+are outstanding. This is an experimental test build, not a stable release. The shared RC12
 numerical code is retained in the private import namespace; only standalone
 UI availability and file-host handling have changed.
