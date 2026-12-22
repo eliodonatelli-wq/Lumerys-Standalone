@@ -1,0 +1,44 @@
+name: Windows standalone test package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+      - name: Build Windows executable
+        run: python -m PyInstaller --noconfirm --clean --onedir --windowed --name LUMERYS-Standalone --collect-submodules lumerys_rc12 --collect-data lumerys_rc12 --hidden-import PyQt6.QtTest standalone_lab.py
+      - name: Verify the executable
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          $report = Join-Path (Get-Location) 'standalone-test.txt'
+          $proc = Start-Process -FilePath 'dist/LUMERYS-Standalone/LUMERYS-Standalone.exe' -ArgumentList @('--self-test', ('"' + $report + '"')) -PassThru
+          if (-not $proc.WaitForExit(120000)) { $proc.Kill(); throw 'Self test timed out' }
+          if ($proc.ExitCode -ne 0) { throw "Self test exit code $($proc.ExitCode)" }
+          if (-not (Test-Path $report)) { throw 'No self test report' }
+          Get-Content $report
+      - name: Include manual and installation note
+        shell: pwsh
+        run: |
+          Copy-Item docs/LUMERYS_Standalone_Manuale_IT.pdf dist/LUMERYS-Standalone/
+          Copy-Item LEGGIMI_Windows.txt dist/LUMERYS-Standalone/
+          Copy-Item standalone-test.txt dist/LUMERYS-Standalone/
+          Compress-Archive -Path dist/LUMERYS-Standalone -DestinationPath LUMERYS-Standalone-Windows-x64-TEST.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LUMERYS-Standalone-Windows-x64-TEST
+          path: LUMERYS-Standalone-Windows-x64-TEST.zip
+          retention-days: 7

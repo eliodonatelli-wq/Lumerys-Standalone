@@ -1,0 +1,16 @@
+LUMERYS STANDALONE LAB - Windows 64 bit, versione di prova
+
+1. Decomprimi l'intero ZIP in una cartella a tua scelta.
+2. Apri LUMERYS-Standalone.exe. Non spostarlo da solo: la cartella
+   _internal contiene le librerie necessarie.
+3. Scegli un FITS mono oppure RGB già integrato.
+4. Conferma Linear o Already non-linear e costruisci la catena.
+5. Con Export FITS salva un file nuovo; consulta il manuale incluso.
+
+Non serve Siril, Astro Suite Pro o un'installazione di Python.
+Separate Stars e SyQon sono Coming Soon. Prepara i FITS esterni
+prima di elaborarli; Recombine Stars rimane disponibile.
+Non usare questa build per lavoro insostituibile: è sperimentale,
+non firmata per distribuzione pubblica e richiede un collaudo
+visivo su un vero PC Windows. Il test automatico incluso verifica
+soltanto il flusso FITS di base.

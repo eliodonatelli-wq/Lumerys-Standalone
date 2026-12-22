@@ -120,9 +120,50 @@ class Controller:
         if old is not None:old.close()
         return True
 
+def self_test(report):
+    """Test the actual packaged program on a synthetic FITS, without a host."""
+    import tempfile,time
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QMenu
+    from unittest.mock import patch
+    folder=Path(tempfile.mkdtemp(prefix='lumerys-selftest-'))
+    y,x=np.mgrid[:128,:160].astype('float32')
+    mono=.3+.05*np.exp(-((x-47)/3)**2)-.08*np.exp(-((x-100)/6)**2)
+    rgb=np.stack((mono,.8*mono,.55*mono),axis=-1).astype('float32')
+    fits.PrimaryHDU(np.moveaxis(rgb,2,0),header=fits.Header({'CRPIX1':42.})).writeto(folder/'input.fits')
+    app=QApplication.instance() or QApplication(['Lumerys self test'])
+    w=LabWindow(folder/'input.fits',Controller());w.show();w.state.setCurrentIndex(2)
+    seen={}
+    def capture(menu,*args):
+        seen.update({a.text():a.isEnabled() for a in menu.actions()})
+    with patch.object(QMenu,'exec',new=capture):w.add_menu()
+    assert not seen['Separate Stars… · Coming Soon'] and not seen['SyQon · Coming Soon']
+    node=w.canvas.add_module('filament_wavelet')
+    w.editors[node.key].spins['fine'].setValue(60);w.editors[node.key].spins['medium'].setValue(30)
+    def wait():
+        t=time.monotonic()+40
+        while w.busy or w.pending or w.timer.isActive():
+            assert time.monotonic()<t,w.status.text()
+            app.processEvents();QTest.qWait(8)
+    wait()
+    assert w.displayed and not w.displayed.get('processing_error'),w.status.text()
+    outpath=folder/'out.fits';w.path.setText(str(outpath));w.export_fits();wait()
+    with fits.open(outpath,checksum=True) as hdus:
+        out=np.moveaxis(hdus[0].data,0,2)
+        assert out.shape==rgb.shape and np.isfinite(out).all() and not np.array_equal(out,rgb)
+        assert hdus[0].header['CRPIX1']==42.
+    assert 'sirilpy' not in sys.modules
+    w.timer.stop();w.close()
+    Path(report).write_text('PASS: independent FITS open, wavelets, native 32-bit FITS export, header, disabled modules.\n')
+    return 0
+
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('image',nargs='?')
+    parser=argparse.ArgumentParser();parser.add_argument('image',nargs='?');parser.add_argument('--self-test')
     args=parser.parse_args()
+    if args.self_test:
+        import os
+        os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+        return self_test(args.self_test)
     app=QApplication.instance() or QApplication(['Lumerys Standalone Lab'])
     app.setApplicationName('LUMERYS Standalone Lab')
     c=Controller();path=args.image
