@@ -28,3 +28,10 @@ The Mac prototype was tested on Apple Silicon. Windows packaging and tests
 are outstanding. This is an experimental test build, not a stable release. The shared RC12
 numerical code is retained in the private import namespace; only standalone
 UI availability and file-host handling have changed.
+
+## License
+
+LUMERYS Standalone is released under the GNU General Public License, version 3
+(GPL-3.0-only); see LICENSE. Bundled third-party packages retain their own licenses.
+For this experimental release, the corresponding application source and build
+workflow are available in this repository. There is no warranty; see the license.
